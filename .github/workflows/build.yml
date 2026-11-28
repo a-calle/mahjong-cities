@@ -24,7 +24,7 @@ jobs:
         run: npx --yes @capacitor/assets generate --android --assetPath assets
       - name: Configure AdMob app id
         env:
-          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-8984191487406696~8698508747' }}
         run: |
           sed -i "s#</resources>#    <string name=\"admob_app_id\">$ADMOB_APP_ID</string>\n</resources>#" android/app/src/main/res/values/strings.xml
           sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id"/>\n    </application>#' android/app/src/main/AndroidManifest.xml

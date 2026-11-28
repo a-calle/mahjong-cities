@@ -755,8 +755,8 @@ function modal(html){$("modal").innerHTML=`<div class="card">${html}</div>`;$("m
 /* monetización: solo en Android nativo (en la web no hace nada) */
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const FREE_MODE = false; // APK de descarga directa: todo gratis y sin anuncios (el CI lo pone a true)
-const ADS_TEST = true; // TODO publicación: false para anuncios reales (nunca toques tus propios anuncios)
-const AD_IDS = ADS_TEST ? { rewarded: 'ca-app-pub-3940256099942544/5224354917', inter: 'ca-app-pub-3940256099942544/1033173712' } : { rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/RRRRRRRRRR', inter: 'ca-app-pub-XXXXXXXXXXXXXXXX/IIIIIIIIII' };
+const ADS_TEST = false; // true = anuncios de prueba de Google (para probar sin tocar tus anuncios reales)
+const AD_IDS = ADS_TEST ? { rewarded: 'ca-app-pub-3940256099942544/5224354917', inter: 'ca-app-pub-3940256099942544/1033173712' } : { rewarded: 'ca-app-pub-8984191487406696/1289298729', inter: 'ca-app-pub-8984191487406696/2542349846' };
 const PREMIUM_ID="premium";let AdM=null,adsOk=false;
 const isPrem=()=>FREE_MODE||!!save.premium;
 const dayAd=()=>{const d=todaySeed();if(!save.ad||save.ad.d!==d)save.ad={d,n:0};return save.ad};
