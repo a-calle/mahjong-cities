@@ -694,10 +694,12 @@ function styleMenu(){const es=lang()==="es",cur=save.mstyle||"auto",row=(k,e,n)=
   persist();document.querySelectorAll(".mt:not(.ms)").forEach(x=>x.textContent=save.music===false?"🔇":"🎵");if(G&&!$("play").hidden){const m=document.querySelector(".ttl .mon");if(m)m.textContent=monLine()}styleMenu()});
  $("smx").onclick=()=>{$("modal").hidden=true;if($("play").hidden)musicStop();else if(G)G.paused=false}}
 function monLine(){const m=monName(G.spec.city),s=MSTY[musicKey(G.spec.city)];return (G.spec.daily?cityN(G.spec.city)+" · ":"")+(m?"📍 "+m:"")}
+function iceEnsure(){if(!G||G.mode!=="ice"||findPair())return;const fr=tilesOf().filter(o=>free(G.cols,o.ci,o.r));for(let i=0;i<fr.length;i++)for(let j=i+1;j<fr.length;j++)if(fr[i].t.l===fr[j].t.l){fr[i].t.ice=0;fr[j].t.ice=0;return}tilesOf().forEach(o=>o.t.ice=0)}
 function startLevel(spec){
  const cols=spec.cols.map((col,ci)=>col.map((l,r)=>({l,y:r+8+ci*.2,r,id:Math.random(),web:0,snail:0,hid:0})));
  G={spec,cols,sel:null,pw:isPrem()?{shuf:2,hint:2,bomb:2}:{shuf:1,hint:1,bomb:1},used:0,undo:[],combo:0,comboT:0,score:0,pairs:0,time:spec.time,timed:spec.timed,paused:false,hint:null,hintT:0,bombMode:false,fx:[],toast:"",toastT:0,ended:false,t:0,shake:0,comboShow:0,stuck:false,mode:spec.daily?"normal":(spec.mode||"normal"),super:!!(spec.timed&&!spec.daily),dropP:(spec.timed&&!spec.daily)?5:30,dropT:(spec.timed&&!spec.daily)?5:30,lonely:false,splash:(spec.daily||!spec.mode||spec.mode==="normal")?0:2.9,quakeT:15,quakeFx:0,maxCombo:0,boss:null,bossDone:false,noDrop:spec.mode==="combo"};
  if(G.mode==="ice"){const tot={},fz={};G.cols.forEach(col=>col.forEach(t=>tot[t.l]=(tot[t.l]||0)+1));const all=[];G.cols.forEach(col=>col.forEach(t=>all.push(t)));shuf(all,Math.random);all.forEach(t=>{if(Math.random()<.75&&(fz[t.l]||0)<Math.floor(tot[t.l]/2)){t.ice=1;fz[t.l]=(fz[t.l]||0)+1}})}
+ iceEnsure();
  if(save.carry){Object.keys(save.carry).forEach(k=>G.pw[k]=(G.pw[k]||0)+save.carry[k]);save.carry=null;persist()}
  show("play");layout();buildHud();updateDock();setupAnimals();if(G.an&&G.mode==="mirror")G.an.rat=false;musicStart(spec.city);if(G.mode==="normal")toast(spec.timed?tr("rush"):tr("calm"),2.4)}
 function layout(){const n=G.cols.length,mh=Math.max(...G.spec.heights);cv=$("cv");cv.width=720;cv.height=840;c=cv.getContext("2d");
@@ -745,7 +747,7 @@ function dropTile(){if(!G||G.ended||G.boss||G.noDrop)return;let l=oddLabel(),odd
  if(G.super)G.time+=3;updateDock()}
 function balanceOdd(){let g=0;while(g++<6){const l=oddLabel();if(l===null)return true;let best=-1;G.cols.forEach((col,ci)=>{if(col.length<G.cap&&(best<0||col.length<G.cols[best].length))best=ci});if(best<0)return false;addTile(l,best)}return oddLabel()===null}
 function reshuffle(quake){if(!balanceOdd())return;const cnt={};tilesOf().forEach(o=>cnt[o.t.l]=(cnt[o.t.l]||0)+1);let pairs=[];for(const l in cnt)for(let i=0;i<cnt[l]/2;i++)pairs.push(+l);shuf(pairs);
- const heights=G.cols.map(col=>col.length),nc=(G.mode==="mirror"?assignMirror:assign)(heights,pairs,Math.random);G.cols.forEach((col,ci)=>col.forEach((t,r)=>{if(nc[ci][r]!==undefined)t.l=nc[ci][r]}));G.sel=null;G.hint=null;G.stuck=false;
+ const heights=G.cols.map(col=>col.length),nc=(G.mode==="mirror"?assignMirror:assign)(heights,pairs,Math.random);G.cols.forEach((col,ci)=>col.forEach((t,r)=>{if(nc[ci][r]!==undefined)t.l=nc[ci][r]}));G.sel=null;G.hint=null;G.stuck=false;iceEnsure();
  if(quake){G.quakeFx=.9;beep(90,.5,"sawtooth",.09);toast("🌋 "+(lang()==="es"?"¡Terremoto!":"Earthquake!"),1.6)}else{beep(300,.2,"sawtooth",.05);toast(tr("shuffled"),1.3)}updateDock()}
 function doHint(){if(G.pw.hint<=0||G.ended)return;const p=findPair();if(!p){toast(tr("noHint"),1.6);return}G.pw.hint--;G.used++;G.hint=p;G.hintT=3.5;updateDock()}
 function doShuffle(){if(G.pw.shuf<=0||G.ended)return;G.pw.shuf--;G.used++;reshuffle(false)}
